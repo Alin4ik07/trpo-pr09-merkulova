@@ -25,19 +25,27 @@ spl_autoload_register(function (string $class): void {
     }
 });
 
+use App\Controller\CartController;
 use App\Controller\CatalogController;
 use App\Core\Router;
 use App\Repository\ProductRepository;
+use App\Service\CartService;
 
 $productRepository = new ProductRepository(
     BASE_PATH . '/dataset/products.json',
     BASE_PATH . '/dataset/categories.json'
 );
 
+$cartService = new CartService($productRepository);
+
 $router = new Router();
 $router->registerFactory(
     'CatalogController',
     fn(): CatalogController => new CatalogController($productRepository)
+);
+$router->registerFactory(
+    'CartController',
+    fn(): CartController => new CartController($cartService)
 );
 
 $router->loadFromCsv(BASE_PATH . '/dataset/routes.csv');
